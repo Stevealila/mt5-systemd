@@ -1,0 +1,17 @@
+[Unit]
+Description=Wine server for MT5
+Wants=mt5-xvfb.service
+After=mt5-xvfb.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=DISPLAY=:99
+UnsetEnvironment=XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE
+ExecStart=@REPO@/scripts/wineserver.sh
+ExecStartPost=-@REPO@/scripts/wineserver.sh bootstrap
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

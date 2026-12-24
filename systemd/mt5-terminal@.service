@@ -1,0 +1,17 @@
+[Unit]
+Description=MT5 terminal for book %i
+BindsTo=mt5-wineserver.service
+After=mt5-wineserver.service mt5-xvfb.service
+Wants=mt5-xvfb.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=DISPLAY=:99
+UnsetEnvironment=XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE
+ExecStart=@REPO@/scripts/run.sh terminal %i
+Restart=always
+RestartSec=20
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

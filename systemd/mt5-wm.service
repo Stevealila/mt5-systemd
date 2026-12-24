@@ -1,0 +1,15 @@
+[Unit]
+Description=Window manager for the MT5 display
+BindsTo=mt5-xvfb.service
+After=mt5-xvfb.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=DISPLAY=:99
+UnsetEnvironment=XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE
+ExecStart=/usr/bin/openbox
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target

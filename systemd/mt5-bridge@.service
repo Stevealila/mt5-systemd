@@ -1,0 +1,17 @@
+[Unit]
+Description=MT5 bridge for book %i
+BindsTo=mt5-wineserver.service
+Requires=mt5-terminal@%i.service
+After=mt5-wineserver.service mt5-terminal@%i.service
+StartLimitIntervalSec=0
+
+[Service]
+Environment=DISPLAY=:99
+UnsetEnvironment=XAUTHORITY WAYLAND_DISPLAY XDG_SESSION_TYPE
+ExecStart=@REPO@/scripts/run.sh bridge %i
+Restart=always
+RestartSec=10
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target
