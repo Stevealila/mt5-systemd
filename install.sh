@@ -15,7 +15,8 @@ check_unit_owner
 
 log "Installing packages"
 sudo dpkg --add-architecture i386
-sudo apt-get update
+# Error-Mode=any stops here if a download fails, not hundreds of lines later.
+sudo apt-get update -o APT::Update::Error-Mode=any
 sudo apt-get install -y xvfb openbox x11-utils x11vnc tigervnc-viewer curl gnupg ca-certificates python3
 
 if [ ! -f /etc/apt/sources.list.d/winehq-noble.sources ]; then
@@ -24,7 +25,7 @@ if [ ! -f /etc/apt/sources.list.d/winehq-noble.sources ]; then
     | sudo gpg --dearmor --yes -o /etc/apt/keyrings/winehq-archive.key
   sudo curl -fsSL -o /etc/apt/sources.list.d/winehq-noble.sources \
     https://dl.winehq.org/wine-builds/ubuntu/dists/noble/winehq-noble.sources
-  sudo apt-get update
+  sudo apt-get update -o APT::Update::Error-Mode=any
 fi
 
 if [ -n "${WINE_VERSION:-}" ]; then
@@ -98,7 +99,9 @@ unset DISPLAY
 
 log "Setting up systemd"
 "$REPO_DIR/mt5ctl" install
-loginctl enable-linger "$USER" || sudo loginctl enable-linger "$USER"
+# Linger keeps the services running when you are logged out.
+[ "$(loginctl show-user "$USER" -p Linger --value 2>/dev/null)" = yes ] ||
+  sudo loginctl enable-linger "$USER"
 "$REPO_DIR/mt5ctl" start
 
 log "Done. Add your first account with: ./mt5ctl add <name>"

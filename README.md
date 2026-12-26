@@ -101,12 +101,44 @@ WINE_VERSION='<apt version>' ./install.sh
 
 If you do not need the bridge, delete the `bridge/` folder before installing.
 
-## Safety
+## Testing
 
-- Algo Trading is turned **on** for books with a saved login.
-- Logins are stored as plain text in `~/.config/mt5-systemd`. Only you can read them.
-- The bridge has **no password**. Any program on the machine can send orders through it.
-- `show` opens a local VNC port without a password while you are viewing.
+The test installs everything in a throwaway Ubuntu 24.04 virtual machine. It checks that MT5 runs, recovers after a crash and starts again after a reboot. It does not test broker login or trading.
+
+You need virtualization turned on in the BIOS, about 8 GB of RAM and 40 GB of free disk. Set up Incus once:
+
+```bash
+sudo apt update
+sudo apt install -y incus qemu-system
+sudo usermod -aG incus-admin "$USER"
+newgrp incus-admin
+incus admin init --minimal
+```
+
+Run the test:
+
+```bash
+./test/vm.sh
+```
+
+Delete the virtual machine afterwards:
+
+```bash
+incus delete -f mt5-test
+```
+
+### Test Problems
+
+| Problem | Cause and fix |
+|---|---|
+| `Device not found in profile devices` | Incus has no default disk. `vm.sh` adds it. |
+| IPv6 `Network is unreachable` | No working IPv6. `vm.sh` makes `apt` in the virtual machine use IPv4. |
+| Your computer is online, the virtual machine is not, and `ping 1.1.1.1` shows `ttl=1` | Your network blocks shared connections. If its rules allow it, run `FIX_TTL=1 ./test/vm.sh`. |
+| Still no internet in the virtual machine | Check your firewall. Docker's rules are a common cause. |
+
+`FIX_TTL=1` adds a temporary firewall rule on your computer. The test removes it when it ends. A reboot also removes it.
+
+To remove Incus, QEMU and their settings as well, run `./uninstall.sh --test`. Use it only if you did not have them before the test.
 
 ## Uninstall
 
@@ -115,6 +147,8 @@ If you do not need the bridge, delete the `bridge/` folder before installing.
 ```
 
 Add `--purge` to also delete MT5, the Wine folder and saved logins.
+
+Use `--test` to undo the test setup only. See [Testing](#testing).
 
 ## License
 
