@@ -39,7 +39,10 @@ remove_test_setup() {
     if getent group "$group" >/dev/null; then sudo groupdel "$group"; fi
   done
   rm -rf "$HOME/.config/incus"
+  # Incus and lxcfs can leave folders mounted, which blocks their removal.
+  sudo umount -l /var/lib/incus/shmounts /var/lib/incus/guestapi /var/lib/lxcfs 2>/dev/null || true
   sudo rm -rf /root/.config/incus /var/lib/incus /var/log/incus
+  sudo rmdir /var/lib/lxcfs 2>/dev/null || true
 
   echo "Done. Reboot to reset the network settings."
 }
