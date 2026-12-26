@@ -29,7 +29,10 @@ remove_test_setup() {
   sudo nft delete table ip ttlfix 2>/dev/null || true
 
   # apt lists what it will remove and asks first. Read the list.
-  sudo apt-get purge incus incus-base incus-client qemu-system
+  # Name only the packages this computer knows. Ubuntu releases differ.
+  local packages
+  packages="$(dpkg-query -W -f='${binary:Package} ' incus incus-base incus-client qemu-system 2>/dev/null || true)"
+  sudo apt-get purge $packages
   sudo apt-get autoremove --purge
 
   for group in incus-admin incus; do
