@@ -1,7 +1,6 @@
 """MT5 bridge server. Runs under Windows Python inside Wine.
 
-It exposes a fixed list of MetaTrader5 calls on 127.0.0.1. There is no password:
-any program on this machine can connect and send orders.
+It exposes a fixed list of MetaTrader5 calls on 127.0.0.1.
 """
 import argparse
 import datetime as dt
