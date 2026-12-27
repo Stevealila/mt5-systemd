@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Test mt5-systemd in a fresh Ubuntu 24.04 VM.
 # FIX_TTL=1 ./test/vm.sh gets around networks that block shared connections.
 set -euo pipefail
 repo="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
