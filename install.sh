@@ -15,7 +15,7 @@ check_unit_owner
 
 log "Installing packages"
 sudo dpkg --add-architecture i386
-# Error-Mode=any stops here if a download fails, not hundreds of lines later.
+# Error-Mode=any stops here if a download fails.
 sudo apt-get update -o APT::Update::Error-Mode=any
 sudo apt-get install -y xvfb openbox x11-utils x11vnc tigervnc-viewer curl gnupg ca-certificates python3
 
